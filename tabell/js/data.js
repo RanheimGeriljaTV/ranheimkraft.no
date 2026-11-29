@@ -296,7 +296,7 @@ const PLAYOFF_LIVE_DATA_2026 = {
     "id": 8605,
     "name": "Kristiansund",
     "rank": 14,
-    "played": 27,
+    "played": 28,
     "points": 27,
     "logoUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/8605.png"
   },
@@ -324,17 +324,17 @@ const PLAYOFF_LIVE_DATA_2026 = {
       "homeTeam": {
         "id": "9918",
         "name": "Stabæk",
-        "score": 0
+        "score": 2
       },
       "awayTeam": {
         "id": "7988",
         "name": "Odd",
-        "score": 0
+        "score": 1
       },
-      "score": null,
-      "finished": false,
-      "started": false,
-      "reason": "",
+      "score": "2 - 1",
+      "finished": true,
+      "started": true,
+      "reason": "FT",
       "utcTime": "2026-11-29T13:30:00.000Z"
     }
   ],
@@ -413,7 +413,7 @@ const PLAYOFF_LIVE_DATA_2026 = {
     }
   ],
   "hasMatches": true,
-  "updated_at": "2026-11-29T06:22:09.624755+00:00"
+  "updated_at": "2026-11-29T17:29:29.545940+00:00"
 };
 if (typeof window !== 'undefined') window.PLAYOFF_LIVE_DATA_2026 = PLAYOFF_LIVE_DATA_2026;
 
