@@ -335,7 +335,7 @@ const PLAYOFF_LIVE_DATA_2026 = {
       "finished": true,
       "started": true,
       "reason": "FT",
-      "utcTime": "2026-11-29T13:30:00.000Z"
+      "utcTime": "2026-11-29T13:30:00Z"
     }
   ],
   "obosMatches": [
@@ -413,7 +413,7 @@ const PLAYOFF_LIVE_DATA_2026 = {
     }
   ],
   "hasMatches": true,
-  "updated_at": "2026-11-29T23:48:10.908824+00:00"
+  "updated_at": "2026-11-30T07:02:11.637445+00:00"
 };
 if (typeof window !== 'undefined') window.PLAYOFF_LIVE_DATA_2026 = PLAYOFF_LIVE_DATA_2026;
 
