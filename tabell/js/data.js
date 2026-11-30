@@ -336,6 +336,24 @@ const PLAYOFF_LIVE_DATA_2026 = {
       "started": true,
       "reason": "FT",
       "utcTime": "2026-11-29T13:30:00Z"
+    },
+    {
+      "id": "6838409",
+      "homeTeam": {
+        "id": "8179",
+        "name": "Kongsvinger",
+        "score": 0
+      },
+      "awayTeam": {
+        "id": "9918",
+        "name": "Stabæk",
+        "score": 0
+      },
+      "score": null,
+      "finished": false,
+      "started": false,
+      "reason": "",
+      "utcTime": "2026-12-06T16:00:00Z"
     }
   ],
   "obosMatches": [
@@ -413,7 +431,7 @@ const PLAYOFF_LIVE_DATA_2026 = {
     }
   ],
   "hasMatches": true,
-  "updated_at": "2026-11-30T07:02:11.637445+00:00"
+  "updated_at": "2026-11-30T22:08:46.753350+00:00"
 };
 if (typeof window !== 'undefined') window.PLAYOFF_LIVE_DATA_2026 = PLAYOFF_LIVE_DATA_2026;
 
