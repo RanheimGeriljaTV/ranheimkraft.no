@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signaturverktøy</title>
+<meta name="theme-color" content="#0f4c5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+  <!-- Umami Analytics -->
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="72428774-6e80-43be-a634-be18d6c2ff20"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <img src="icon.svg" alt="" width="30" height="30">
+    <h1>Signatur</h1>
+    <span class="sub">Ranheim Kraft</span>
+  </div>
+</header>
+
+<main class="app">
+
+  <!-- ========== ARBEIDSOMRÅDE ========== -->
+  <section class="work">
+    <nav class="tabs" role="tablist" aria-label="Velg metode">
+      <button role="tab" class="tab active" data-tab="draw" aria-selected="true">✍️ Tegn</button>
+      <button role="tab" class="tab" data-tab="import" aria-selected="false">📷 Importer bilde</button>
+      <button role="tab" class="tab" data-tab="library" aria-selected="false">🗂️ Mine signaturer <span id="libCount" class="badge">0</span></button>
+    </nav>
+
+    <!-- TEGN -->
+    <div id="panel-draw" class="panel card">
+      <div class="padwrap" id="padwrap">
+        <canvas id="pad"></canvas>
+        <div class="padhint" id="padhint">Signer her</div>
+      </div>
+      <div class="tools">
+        <div class="tool">
+          <label for="thick">Tykkelse <output id="thickVal">4</output></label>
+          <input type="range" id="thick" min="1" max="14" step="0.5" value="4">
+        </div>
+        <div class="tool">
+          <label>Farge</label>
+          <div class="swatches" id="swatches">
+            <button class="sw active" data-color="#111111" style="--c:#111111" aria-label="Svart"></button>
+            <button class="sw" data-color="#0a2a8a" style="--c:#0a2a8a" aria-label="Mørkeblå"></button>
+            <label class="sw custom" aria-label="Egen farge"><input type="color" id="customColor" value="#7a1f1f"></label>
+          </div>
+        </div>
+        <div class="tool checks">
+          <label class="chk"><input type="checkbox" id="guide" checked> Hjelpelinje</label>
+          <label class="chk"><input type="checkbox" id="penOnly"> Kun penn (ignorer håndflate)</label>
+        </div>
+        <div class="tool btns">
+          <button class="btn" id="undo">↶ Angre</button>
+          <button class="btn" id="redo">↷ Gjør om</button>
+          <button class="btn danger" id="clear">Slett</button>
+          <button class="btn" id="fs">⛶ Fullskjerm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- IMPORTER -->
+    <div id="panel-import" class="panel card" hidden>
+      <div id="dropzone" class="dropzone">
+        <p><strong>Legg inn et bilde av signaturen din på papir.</strong><br>
+        Bakgrunnen fjernes automatisk og du får en PNG med gjennomsiktig bakgrunn.</p>
+        <div class="btns">
+          <label class="btn primary">📷 Ta bilde<input type="file" id="fileCam" accept="image/*" capture="environment" hidden></label>
+          <label class="btn">🖼️ Velg bilde<input type="file" id="filePick" accept="image/*" hidden></label>
+        </div>
+        <p class="muted small">Du kan også dra og slippe et bilde hit, eller lime inn med Ctrl+V.<br>
+        Tips: signer med svart/blå penn på hvitt papir i godt lys.</p>
+      </div>
+
+      <div id="impWork" hidden>
+        <div class="impview checker" id="impview">
+          <canvas id="impCanvas"></canvas>
+          <div id="selBox" class="selbox" hidden></div>
+        </div>
+        <p class="muted small" id="impHint">Dra over bildet for å velge bare signaturen (utsnitt).</p>
+        <div class="tools">
+          <div class="tool">
+            <label for="impThr">Fjern bakgrunn – styrke <output id="impThrVal"></output></label>
+            <input type="range" id="impThr" min="0.03" max="0.6" step="0.01" value="0.18">
+          </div>
+          <div class="tool">
+            <label for="impSoft">Kantmykhet <output id="impSoftVal"></output></label>
+            <input type="range" id="impSoft" min="0.05" max="0.6" step="0.01" value="0.2">
+          </div>
+          <div class="tool">
+            <label for="impSpeck">Fjern små flekker <output id="impSpeckVal"></output></label>
+            <input type="range" id="impSpeck" min="0" max="10" step="1" value="3">
+          </div>
+          <div class="tool">
+            <label for="impColor">Fargen på strekene</label>
+            <select id="impColor">
+              <option value="black">Svart</option>
+              <option value="blue">Mørkeblå</option>
+              <option value="orig">Original</option>
+            </select>
+          </div>
+          <div class="tool btns">
+            <button class="btn" id="impView">Vis original</button>
+            <button class="btn" id="impRotate">⟳ Roter</button>
+            <button class="btn" id="impReset">Nullstill utsnitt</button>
+            <label class="btn">Nytt bilde<input type="file" id="fileAgain" accept="image/*" hidden></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIBLIOTEK -->
+    <div id="panel-library" class="panel card" hidden>
+      <p class="muted" id="libEmpty">Ingen lagrede signaturer ennå. Lag en signatur, og trykk «Lagre i biblioteket» under Eksport.</p>
+      <div class="libgrid" id="libGrid"></div>
+      <div class="btns libtools">
+        <button class="btn" id="libBackup">⬇ Sikkerhetskopi (.json)</button>
+        <label class="btn">⬆ Gjenopprett<input type="file" id="libRestore" accept="application/json,.json" hidden></label>
+      </div>
+      <p class="muted small">Signaturene lagres bare i denne nettleseren på denne enheten. Bruk sikkerhetskopi for å flytte dem mellom PC og telefon.</p>
+    </div>
+  </section>
+
+  <!-- ========== EKSPORT ========== -->
+  <aside class="export card" id="export">
+    <h2>Eksport</h2>
+
+    <div class="preview checker" id="previewBox">
+      <img id="previewImg" alt="Forhåndsvisning av signatur" hidden>
+      <p class="muted" id="previewEmpty">Tegn eller importer en signatur for å se den her.</p>
+    </div>
+    <p class="meta" id="meta">&nbsp;</p>
+
+    <div class="field">
+      <label for="preset">Størrelse</label>
+      <select id="preset">
+        <option value="600x200" selected>Excel-celle · 600 × 200 px</option>
+        <option value="900x300">Skjema / PDF · 900 × 300 px</option>
+        <option value="1600x500">Stor · 1600 × 500 px</option>
+        <option value="orig">Full oppløsning</option>
+        <option value="custom">Egendefinert …</option>
+      </select>
+    </div>
+    <div class="field row" id="customSize" hidden>
+      <div><label for="cw">Bredde (px)</label><input type="number" id="cw" value="800" min="50" max="6000"></div>
+      <div><label for="ch">Maks høyde (px)</label><input type="number" id="ch" value="300" min="20" max="6000"></div>
+    </div>
+
+    <div class="field">
+      <label for="margin">Luft rundt signaturen <output id="marginVal"></output></label>
+      <input type="range" id="margin" min="0" max="20" step="1" value="3">
+    </div>
+
+    <div class="field">
+      <label for="format">Format</label>
+      <select id="format">
+        <option value="png" selected>PNG · gjennomsiktig bakgrunn</option>
+        <option value="jpg">JPG · hvit bakgrunn</option>
+      </select>
+    </div>
+
+    <div class="btns stack">
+      <button class="btn primary big" id="btnShare">📲 Del (Quick Share / AirDrop …)</button>
+      <button class="btn big" id="btnDownload">⬇ Last ned</button>
+      <button class="btn" id="btnCopy">📋 Kopier bilde</button>
+    </div>
+    <p class="muted small" id="shareHint"></p>
+
+    <div class="save">
+      <label for="saveName">Lagre i biblioteket</label>
+      <div class="row">
+        <input type="text" id="saveName" list="nameList" placeholder="F.eks. Full signatur" maxlength="40">
+        <datalist id="nameList"><option value="Full signatur"><option value="Initialer"></datalist>
+        <button class="btn" id="btnSave">Lagre</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

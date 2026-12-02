@@ -422,6 +422,58 @@ def sync_build_branch(root_dir, name, repo, dest_folder, temp_prefix):
         shutil.rmtree(staging, ignore_errors=True)
 
 
+def sync_static_repo(root_dir, name, repo, dest_folder, temp_prefix):
+    """
+    Felles synk for rene statiske verktøy (ingen byggesteg). Hele repoet hentes fra «main» og
+    kopieres til mappen, men uten utviklingsfiler (git, .github, *.md, .claude m.m.).
+    Umami legges inn på index.html. Den nye mappen bygges ved siden av og byttes inn først
+    når alt er klart, så en feil under veis ikke ødelegger siden.
+    """
+    print("\n==================================================")
+    print(f"🔄 Synkroniserer: {name} (RanheimGeriljaTV/{repo})")
+    print("==================================================")
+    temp_dir = tempfile.mkdtemp(prefix=temp_prefix)
+    dst = os.path.join(root_dir, dest_folder)
+    staging = dst + ".ny"
+    try:
+        cmd = ["git", "clone", "--depth", "1",
+               f"https://github.com/RanheimGeriljaTV/{repo}.git", temp_dir]
+        subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+        if not os.path.exists(os.path.join(temp_dir, "index.html")):
+            raise FileNotFoundError("index.html mangler i repoet")
+
+        shutil.rmtree(staging, ignore_errors=True)
+        shutil.copytree(temp_dir, staging, ignore=shutil.ignore_patterns(
+            ".git", ".github", ".gitignore", ".gitattributes", ".claude", ".vscode", ".idea",
+            "*.md", "CLAUDE.md", "node_modules", ".env*", "*.log"))
+
+        html_path = os.path.join(staging, "index.html")
+        with open(html_path, "r", encoding="utf-8") as f:
+            html = f.read()
+        html = ensure_umami(html)
+        with open(html_path, "w", encoding="utf-8") as f:
+            f.write(html)
+
+        if os.path.exists(dst):
+            shutil.rmtree(dst)
+        os.rename(staging, dst)
+
+        count = sum(len(files) for _, _, files in os.walk(dst))
+        print(f"  ✓ {count} filer -> {dest_folder}/ (med Umami)")
+        print(f"✅ {name} synkronisert.")
+
+    except Exception as e:
+        report_failure(name, e)
+    finally:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        shutil.rmtree(staging, ignore_errors=True)
+
+
+def sync_kraft_signatur(root_dir):
+    sync_static_repo(root_dir, "Kraft Signatur", "Kraft-Signatur", "signatur", "sync_signatur_")
+
+
 def sync_kraft_fryer(root_dir):
     sync_build_branch(root_dir, "Kraft-Fryer", "Kraft-Fryer", "airfryer", "sync_fryer_")
 
@@ -436,7 +488,7 @@ def sync_kraft_promille(root_dir):
 
 def main():
     parser = argparse.ArgumentParser(description="Synkroniser subprosjekter for ranheimkraft.no")
-    parser.add_argument("--project", default="all", help="Prosjekt-ID (f.eks. 'quiz', 'qr', 'tabell', 'fryer', 'skatt', 'promille' eller 'all')")
+    parser.add_argument("--project", default="all", help="Prosjekt-ID (f.eks. 'quiz', 'qr', 'tabell', 'fryer', 'skatt', 'promille', 'signatur' eller 'all')")
     args = parser.parse_args()
 
     root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -464,6 +516,9 @@ def main():
 
     if target in ("all", "promille", "kraft-promille"):
         sync_kraft_promille(root_dir)
+
+    if target in ("all", "signatur", "kraft-signatur"):
+        sync_kraft_signatur(root_dir)
 
     if FAILURES:
         print(f"\n⚠️ Synkroniseringskjøring ferdig, men {len(FAILURES)} feil:")

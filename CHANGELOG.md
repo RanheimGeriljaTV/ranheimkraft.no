@@ -6,6 +6,17 @@ Formatet er basert på [Keep a Changelog](https://keepachangelog.com/no/1.0.0/),
 
 ---
 
+## [2.14.0] - 2026-12-02
+
+### Lagt til
+- **Kraft Signatur (`signatur/`)**: Nytt verktøy på [ranheimkraft.no/signatur/](https://ranheimkraft.no/signatur/) for å lage en signatur som PNG med gjennomsiktig bakgrunn. Tegn med finger eller penn, eller importer et bilde av signaturen på papir, så fjernes bakgrunnen. Eksport for Excel, skjema og PDF, deling fra mobil og installerbar app. Bygges i [RanheimGeriljaTV/Kraft-Signatur](https://github.com/RanheimGeriljaTV/Kraft-Signatur).
+- **Kort «08 / Kraft Signatur»** på forsiden og **menylenke** «Signatur» i `assets/layout.js`, med limegrønn aksentfarge.
+- **Synk av Kraft-Signatur**: Ny `sync_kraft_signatur()` i `scripts/sync_subprojects.py`. Kjør med `--project signatur`. `signatur-updated` er lagt til som `repository_dispatch`-type i Auto-Sync.
+- `https://ranheimkraft.no/signatur/` i `sitemap.xml` og i `404.html`.
+
+### Endret & Forbedret
+- **Felles synk for statiske verktøy**: `sync_static_repo()` henter hele `main` fra et verktøyrepo uten byggesteg (uten utviklingsfiler som `*.md` og `.github/`) og legger inn Umami. Neste statiske verktøy trenger bare én linje.
+
 ## [2.13.3] - 2026-11-12
 
 ### Endret & Forbedret

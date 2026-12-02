@@ -1,0 +1,13 @@
+{
+  "name": "Signaturverktøy – Ranheim Kraft",
+  "short_name": "Signatur",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f6",
+  "theme_color": "#0f4c5c",
+  "lang": "nb",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

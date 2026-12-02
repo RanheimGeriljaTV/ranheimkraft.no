@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       project:
-        description: 'Velg prosjekt å synkronisere (f.eks. "quiz", "qr", "fryer", "skatt", "promille" eller "all")'
+        description: 'Velg prosjekt å synkronisere (f.eks. "quiz", "qr", "fryer", "skatt", "promille", "signatur" eller "all")'
         required: false
         default: 'all'
 
@@ -15,7 +15,7 @@ on:
 
   # Webhook/Dispatch: Kan trigges fra subrepoer ved push
   repository_dispatch:
-    types: [sync-subproject, quiz-updated, qr-updated, tabell-updated, trd-updated, events-updated, fryer-updated, skatt-updated, promille-updated]
+    types: [sync-subproject, quiz-updated, qr-updated, tabell-updated, trd-updated, events-updated, fryer-updated, skatt-updated, promille-updated, signatur-updated]
 
 permissions:
   contents: write
@@ -57,7 +57,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           # Bare mappene og filene synken eier (ikke «git add .», som tar med alt som ligger igjen)
-          for path in assets airfryer events promille quiz.html qr.html skatt tabell tipping trd scripts/update_obos_standings.py; do
+          for path in assets airfryer events promille signatur quiz.html qr.html skatt tabell tipping trd scripts/update_obos_standings.py; do
             [ -e "$path" ] && git add -- "$path"
           done
           if ! git diff --cached --quiet; then
