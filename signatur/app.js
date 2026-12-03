@@ -5,7 +5,6 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const state = { source: null, sourceName: '', tab: 'draw', exp: null, expToken: 0, libSel: null };
 
@@ -69,25 +68,39 @@ function renderStroke(ctx, st, ox, oy, k) {
   ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(X(L), Y(L)); ctx.stroke();
 }
 
-function resizePad() {
-  const r = pad.getBoundingClientRect();
-  if (r.width < 10) return;
-  const dpr = window.devicePixelRatio || 1;
-  // behold utseendet på eksisterende streker hvis bredden endres (f.eks. fullskjerm / rotering)
-  if (draw.lastW && Math.abs(r.width / draw.lastW - 1) > 0.01) {
-    const f = r.width / draw.lastW;
-    const all = [...draw.strokes, ...draw.redo, ...(draw.backup || [])];
-    for (const st of all) { st.width *= f; for (const p of st.pts) { p.x *= f; p.y *= f; } }
+// Når tegneflaten endrer størrelse (fullskjerm, rotering) flyttes strekene til midten,
+// og skaleres ned bare hvis de ellers ikke får plass.
+function fitStrokes(w, h) {
+  const all = [...draw.strokes, ...draw.redo, ...(draw.backup || [])];
+  if (!all.length) return;
+  let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+  for (const st of all) for (const p of st.pts) {
+    minx = Math.min(minx, p.x); maxx = Math.max(maxx, p.x);
+    miny = Math.min(miny, p.y); maxy = Math.max(maxy, p.y);
   }
-  draw.lastW = r.width;
-  pad.width = Math.round(r.width * dpr);
-  pad.height = Math.round(r.height * dpr);
+  const bw = maxx - minx, bh = maxy - miny;
+  const f = Math.min(1, (w * 0.9) / Math.max(bw, 1), (h * 0.9) / Math.max(bh, 1));
+  const ox = (w - bw * f) / 2, oy = (h - bh * f) / 2;
+  for (const st of all) {
+    st.width *= f;
+    for (const p of st.pts) { p.x = (p.x - minx) * f + ox; p.y = (p.y - miny) * f + oy; }
+  }
+}
+
+function resizePad() {
+  const w = pad.clientWidth, h = pad.clientHeight;   // upåvirket av CSS-rotering
+  if (w < 10 || h < 10) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (draw.lastW && (Math.abs(w - draw.lastW) > 2 || Math.abs(h - draw.lastH) > 2)) fitStrokes(w, h);
+  draw.lastW = w; draw.lastH = h;
+  pad.width = Math.round(w * dpr);
+  pad.height = Math.round(h * dpr);
   pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   redrawPad();
 }
 
 function redrawPad() {
-  const r = pad.getBoundingClientRect();
+  const r = { width: pad.clientWidth, height: pad.clientHeight };
   pctx.clearRect(0, 0, r.width, r.height);
   if (draw.guide) {
     const y = r.height * 0.72;
@@ -105,7 +118,10 @@ function redrawPad() {
 
 function addPoint(st, e) {
   const r = pad.getBoundingClientRect();
-  const x = e.clientX - r.left, y = e.clientY - r.top, t = e.timeStamp;
+  // i rotert visning (90° med klokka) må skjermkoordinatene roteres tilbake
+  const x = fsm.rot ? e.clientY - r.top : e.clientX - r.left;
+  const y = fsm.rot ? r.right - e.clientX : e.clientY - r.top;
+  const t = e.timeStamp;
   const pts = st.pts, last = pts[pts.length - 1];
   let m = 1;
   if (last) {
@@ -175,9 +191,9 @@ function drawChanged() {
   updateDrawButtons();
 }
 function updateDrawButtons() {
-  $('#undo').disabled = !draw.strokes.length && !draw.backup;
-  $('#redo').disabled = !draw.redo.length;
-  $('#clear').disabled = !draw.strokes.length;
+  $('#undo').disabled = $('#fsUndo').disabled = !draw.strokes.length && !draw.backup;
+  $('#redo').disabled = $('#fsRedo').disabled = !draw.redo.length;
+  $('#clear').disabled = $('#fsClear').disabled = !draw.strokes.length;
 }
 
 $('#undo').onclick = () => {
@@ -195,27 +211,72 @@ $('#clear').onclick = () => {
   redrawPad(); drawChanged();
   toast('Slettet – trykk Angre for å hente tilbake');
 };
-$('#thick').oninput = e => { draw.width = +e.target.value; $('#thickVal').textContent = e.target.value; };
+function setWidth(v) {
+  draw.width = clamp(v, 1, 14);
+  $('#thick').value = draw.width;
+  $('#thickVal').textContent = draw.width;
+  $('#fsThick').textContent = draw.width;
+}
+function setColor(color, el) {
+  draw.color = color;
+  $$('.sw').forEach(x => x.classList.toggle('active', x === el || x.dataset.color === color));
+}
+$('#thick').oninput = e => setWidth(+e.target.value);
 $('#guide').onchange = e => { draw.guide = e.target.checked; redrawPad(); };
 $('#penOnly').onchange = e => { draw.penOnly = e.target.checked; };
-$$('#swatches .sw[data-color]').forEach(b => b.onclick = () => {
-  $$('#swatches .sw').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); draw.color = b.dataset.color;
-});
-$('#customColor').oninput = e => {
-  $$('#swatches .sw').forEach(x => x.classList.remove('active'));
-  e.target.parentElement.classList.add('active'); draw.color = e.target.value;
-};
-$('#fs').onclick = () => {
-  const p = $('#panel-draw');
-  if (document.fullscreenElement) document.exitFullscreen();
-  else if (p.requestFullscreen) p.requestFullscreen().then(() => {
-    try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (_) {}
-  }).catch(() => toast('Fullskjerm støttes ikke her'));
-  else toast('Fullskjerm støttes ikke her');
-};
+$$('.sw[data-color]').forEach(b => b.onclick = () => setColor(b.dataset.color, b));
+$('#customColor').oninput = e => setColor(e.target.value, e.target.parentElement);
+
+/* ---------- Fullskjerm med rotering ----------
+   Et eget lag som dekker hele skjermen (virker også på iPhone). Står telefonen
+   i høydeformat, roteres tegneflaten 90° så signaturen får den lange siden. */
+const fsm = { on: false, rot: false, flip: false };
+const fsPanel = $('#panel-draw');
+
+function layoutFs() {
+  if (!fsm.on) return;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const portrait = vh > vw;
+  fsm.rot = portrait !== fsm.flip;          // auto i høydeformat, «Roter» snur valget
+  fsPanel.classList.toggle('rot', fsm.rot);
+  fsPanel.style.width = (fsm.rot ? vh : vw) + 'px';
+  fsPanel.style.height = (fsm.rot ? vw : vh) + 'px';
+  fsPanel.style.left = (fsm.rot ? vw : 0) + 'px';
+  resizePad();
+}
+function openFs() {
+  if (fsm.on) return;
+  fsm.on = true; fsm.flip = false;
+  fsPanel.classList.add('fs-mode');
+  document.documentElement.classList.add('noscroll');
+  history.pushState({ fs: true }, '');      // tilbake-knappen lukker fullskjerm
+  const root = document.documentElement;
+  if (root.requestFullscreen) root.requestFullscreen().catch(() => {});
+  layoutFs();
+}
+function closeFs(fromHistory) {
+  if (!fsm.on) return;
+  fsm.on = false; fsm.rot = false;
+  fsPanel.classList.remove('fs-mode', 'rot');
+  fsPanel.removeAttribute('style');
+  document.documentElement.classList.remove('noscroll');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (!fromHistory && history.state && history.state.fs) history.back();
+  resizePad();
+}
+$('#fs').onclick = openFs;
+$('#fsDone').onclick = () => closeFs();
+$('#fsRotate').onclick = () => { fsm.flip = !fsm.flip; layoutFs(); };
+$('#fsUndo').onclick = () => $('#undo').click();
+$('#fsRedo').onclick = () => $('#redo').click();
+$('#fsClear').onclick = () => $('#clear').click();
+$('#fsThinner').onclick = () => setWidth(draw.width - 0.5);
+$('#fsThicker').onclick = () => setWidth(draw.width + 0.5);
+window.addEventListener('resize', layoutFs);
+window.addEventListener('popstate', () => closeFs(true));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFs(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeFs(); });
 new ResizeObserver(resizePad).observe($('#padwrap'));
-document.addEventListener('fullscreenchange', () => setTimeout(resizePad, 50));
 
 /* ==================================================================
    2. BILDEIMPORT + BAKGRUNNSFJERNING
@@ -581,20 +642,32 @@ function saveLib(a) {
   catch (_) { toast('Kunne ikke lagre – nettleserens lagringsplass er full'); return false; }
 }
 
+function make(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
 function renderLib() {
   const lib = loadLib();
   $('#libCount').textContent = lib.length;
   $('#libEmpty').hidden = lib.length > 0;
-  $('#libGrid').innerHTML = lib.map(it => `
-    <div class="libitem ${state.libSel === it.id ? 'sel' : ''}" data-id="${esc(it.id)}">
-      <div class="libthumb checker" data-act="use"><img src="${it.dataUrl}" alt="${esc(it.name)}"></div>
-      <div class="libmeta" title="${esc(it.name)}">${esc(it.name)}</div>
-      <div class="libbtns">
-        <button data-act="use">Bruk</button>
-        <button data-act="rename">Navn</button>
-        <button data-act="del" class="del">Slett</button>
-      </div>
-    </div>`).join('');
+  $('#libGrid').replaceChildren(...lib.map(it => {
+    const card = make('div', 'libitem' + (state.libSel === it.id ? ' sel' : ''));
+    card.dataset.id = it.id;
+    const thumb = make('div', 'libthumb checker'); thumb.dataset.act = 'use';
+    const img = make('img'); img.alt = it.name;
+    if (String(it.dataUrl).startsWith('data:image/png')) img.src = it.dataUrl;
+    thumb.append(img);
+    const name = make('div', 'libmeta', it.name); name.title = it.name;
+    const btns = make('div', 'libbtns');
+    for (const [act, label] of [['use', 'Bruk'], ['rename', 'Navn'], ['del', 'Slett']]) {
+      const b = make('button', act === 'del' ? 'del' : '', label); b.type = 'button'; b.dataset.act = act;
+      btns.append(b);
+    }
+    card.append(thumb, name, btns);
+    return card;
+  }));
 }
 
 $('#libGrid').addEventListener('click', e => {

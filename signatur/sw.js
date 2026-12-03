@@ -1,6 +1,6 @@
 // Enkel offline-cache: appen fungerer uten nett etter første besøk.
-const CACHE = 'signatur-v1';
-const FILES = ['./', './index.html', './style.css', './app.js', './icon.svg', './manifest.webmanifest'];
+const CACHE = 'signatur-v2';
+const FILES = ['./', './index.html', './style.css', './app.js', './icon.svg', './bjorn.webp', './manifest.webmanifest'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

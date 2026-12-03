@@ -1,34 +1,114 @@
 <!doctype html>
-<html lang="nb">
+<html lang="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Signaturverktøy</title>
-<meta name="theme-color" content="#0f4c5c">
+<meta name="theme-color" content="#08080a">
+<meta name="color-scheme" content="dark">
+<title>Lage digital signatur – gjennomsiktig PNG | Ranheim Kraft</title>
+<meta name="description" content="Lag digital signatur gratis: tegn på mobilen eller fjern bakgrunnen fra et bilde, og lagre som gjennomsiktig PNG til Excel og PDF.">
+<link rel="canonical" href="https://ranheimkraft.no/signatur/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ranheim Kraft">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:title" content="Lage digital signatur – gjennomsiktig PNG">
+<meta property="og:description" content="Lag digital signatur gratis: tegn på mobilen eller fjern bakgrunnen fra et bilde, og lagre som gjennomsiktig PNG til Excel og PDF.">
+<meta property="og:url" content="https://ranheimkraft.no/signatur/">
+<meta property="og:image" content="https://ranheimkraft.no/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Kraft Signatur",
+      "url": "https://ranheimkraft.no/signatur/",
+      "description": "Lag digital signatur gratis: tegn på mobilen eller fjern bakgrunnen fra et bilde, og lagre som gjennomsiktig PNG til Excel og PDF.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "nb",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "NOK"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Hvordan lager jeg en digital signatur på mobilen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Trykk «Fullskjerm», signer med fingeren eller pennen, og trykk «Ferdig». Last ned eller del signaturen som PNG."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Hvordan fjerner jeg bakgrunnen fra en signatur på papir?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Velg «Importer bilde» og ta bilde av signaturen. Bakgrunnen fjernes automatisk, og du kan justere styrken hvis noe blir med."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Hvorfor blir signaturen så liten i Excel?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Excel krymper bildet til radhøyden. Velg «Flat celle», sett luften til 0 % og gjør raden høyere, for eksempel 50–70."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Blir signaturen min lastet opp noe sted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nei. Alt skjer i nettleseren på enheten din. Lagrede signaturer ligger bare lokalt."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
   <!-- Umami Analytics -->
   <script defer src="https://cloud.umami.is/script.js" data-website-id="72428774-6e80-43be-a634-be18d6c2ff20"></script>
 </head>
 <body>
 
-<header class="top">
-  <div class="brand">
-    <img src="icon.svg" alt="" width="30" height="30">
-    <h1>Signatur</h1>
-    <span class="sub">Ranheim Kraft</span>
-  </div>
-</header>
+<div class="shell">
+  <nav class="nav" aria-label="Hovedmeny">
+    <a href="../" class="back" data-umami-event="signatur_tilbake">← Ranheim Kraft</a>
+    <span class="tag">Signaturverktøy</span>
+  </nav>
+  <header class="hero">
+    <div class="mascot"><img src="bjorn.webp" alt="Ranheim-isbjørnen" width="64" height="40"></div>
+    <div>
+      <h1>Kraft-<span>Signatur</span><span class="sr-only"> – lage digital signatur med gjennomsiktig bakgrunn</span></h1>
+      <p>Lage digital signatur med gjennomsiktig bakgrunn</p>
+    </div>
+  </header>
+</div>
 
 <main class="app">
 
   <!-- ========== ARBEIDSOMRÅDE ========== -->
   <section class="work">
     <nav class="tabs" role="tablist" aria-label="Velg metode">
-      <button role="tab" class="tab active" data-tab="draw" aria-selected="true">✍️ Tegn</button>
-      <button role="tab" class="tab" data-tab="import" aria-selected="false">📷 Importer bilde</button>
-      <button role="tab" class="tab" data-tab="library" aria-selected="false">🗂️ Mine signaturer <span id="libCount" class="badge">0</span></button>
+      <button role="tab" class="tab active" data-tab="draw" aria-selected="true">Tegn</button>
+      <button role="tab" class="tab" data-tab="import" aria-selected="false">Importer bilde</button>
+      <button role="tab" class="tab" data-tab="library" aria-selected="false">Mine signaturer <span id="libCount" class="badge">0</span></button>
     </nav>
 
     <!-- TEGN -->
@@ -37,6 +117,21 @@
         <canvas id="pad"></canvas>
         <div class="padhint" id="padhint">Signer her</div>
       </div>
+      <div class="fsbar" role="toolbar" aria-label="Verktøy i fullskjerm">
+        <button class="btn" id="fsUndo" aria-label="Angre">↶</button>
+        <button class="btn" id="fsRedo" aria-label="Gjør om">↷</button>
+        <button class="btn danger" id="fsClear">Slett</button>
+        <div class="stepper">
+          <button class="btn" id="fsThinner" aria-label="Tynnere strek">−</button>
+          <output id="fsThick">4</output>
+          <button class="btn" id="fsThicker" aria-label="Tykkere strek">+</button>
+        </div>
+        <button class="sw active" data-color="#111111" style="--c:#111111" aria-label="Svart"></button>
+        <button class="sw" data-color="#0a2a8a" style="--c:#0a2a8a" aria-label="Mørkeblå"></button>
+        <button class="btn" id="fsRotate">⟳ Roter</button>
+        <button class="btn primary" id="fsDone">✓ Ferdig</button>
+      </div>
+      <button class="btn primary big fsopen" id="fs" data-umami-event="signatur_fullskjerm">⛶ Fullskjerm – mest mulig plass</button>
       <div class="tools">
         <div class="tool">
           <label for="thick">Tykkelse <output id="thickVal">4</output></label>
@@ -58,7 +153,6 @@
           <button class="btn" id="undo">↶ Angre</button>
           <button class="btn" id="redo">↷ Gjør om</button>
           <button class="btn danger" id="clear">Slett</button>
-          <button class="btn" id="fs">⛶ Fullskjerm</button>
         </div>
       </div>
     </div>
@@ -69,8 +163,8 @@
         <p><strong>Legg inn et bilde av signaturen din på papir.</strong><br>
         Bakgrunnen fjernes automatisk og du får en PNG med gjennomsiktig bakgrunn.</p>
         <div class="btns">
-          <label class="btn primary">📷 Ta bilde<input type="file" id="fileCam" accept="image/*" capture="environment" hidden></label>
-          <label class="btn">🖼️ Velg bilde<input type="file" id="filePick" accept="image/*" hidden></label>
+          <label class="btn primary">Ta bilde<input type="file" id="fileCam" accept="image/*" capture="environment" hidden></label>
+          <label class="btn">Velg bilde<input type="file" id="filePick" accept="image/*" hidden></label>
         </div>
         <p class="muted small">Du kan også dra og slippe et bilde hit, eller lime inn med Ctrl+V.<br>
         Tips: signer med svart/blå penn på hvitt papir i godt lys.</p>
@@ -138,13 +232,16 @@
     <div class="field">
       <label for="preset">Størrelse</label>
       <select id="preset">
-        <option value="600x200" selected>Excel-celle · 600 × 200 px</option>
+        <option value="600x60" selected>Flat celle (lav rad) · 600 × 60 px</option>
+        <option value="600x120">Excel-celle · 600 × 120 px</option>
+        <option value="600x200">Høy celle · 600 × 200 px</option>
         <option value="900x300">Skjema / PDF · 900 × 300 px</option>
         <option value="1600x500">Stor · 1600 × 500 px</option>
         <option value="orig">Full oppløsning</option>
         <option value="custom">Egendefinert …</option>
       </select>
     </div>
+    <p class="muted small tip">Tips: Excel krymper bildet til radhøyden. Velg størrelse etter cellens form, sett «luft» til 0 %, og gjør raden i Excel høyere (f.eks. 50–70) for en større signatur.</p>
     <div class="field row" id="customSize" hidden>
       <div><label for="cw">Bredde (px)</label><input type="number" id="cw" value="800" min="50" max="6000"></div>
       <div><label for="ch">Maks høyde (px)</label><input type="number" id="ch" value="300" min="20" max="6000"></div>
@@ -152,7 +249,7 @@
 
     <div class="field">
       <label for="margin">Luft rundt signaturen <output id="marginVal"></output></label>
-      <input type="range" id="margin" min="0" max="20" step="1" value="3">
+      <input type="range" id="margin" min="0" max="20" step="1" value="0">
     </div>
 
     <div class="field">
@@ -164,9 +261,9 @@
     </div>
 
     <div class="btns stack">
-      <button class="btn primary big" id="btnShare">📲 Del (Quick Share / AirDrop …)</button>
-      <button class="btn big" id="btnDownload">⬇ Last ned</button>
-      <button class="btn" id="btnCopy">📋 Kopier bilde</button>
+      <button class="btn primary big" id="btnShare" data-umami-event="signatur_del">Del (Quick Share / AirDrop …)</button>
+      <button class="btn big" id="btnDownload" data-umami-event="signatur_last_ned">⬇ Last ned</button>
+      <button class="btn" id="btnCopy" data-umami-event="signatur_kopier">Kopier bilde</button>
     </div>
     <p class="muted small" id="shareHint"></p>
 
@@ -180,6 +277,20 @@
     </div>
   </aside>
 </main>
+
+<div class="shell">
+  <section class="faq" aria-labelledby="faqTitle">
+    <h2 id="faqTitle">Spørsmål og svar</h2>
+    <h3>Hvordan lager jeg en digital signatur på mobilen?</h3>
+    <p>Trykk «Fullskjerm», signer med fingeren eller pennen, og trykk «Ferdig». Last ned eller del signaturen som PNG.</p>
+    <h3>Hvordan fjerner jeg bakgrunnen fra en signatur på papir?</h3>
+    <p>Velg «Importer bilde» og ta bilde av signaturen. Bakgrunnen fjernes automatisk, og du kan justere styrken hvis noe blir med.</p>
+    <h3>Hvorfor blir signaturen så liten i Excel?</h3>
+    <p>Excel krymper bildet til radhøyden. Velg «Flat celle», sett luften til 0 % og gjør raden høyere, for eksempel 50–70.</p>
+    <h3>Blir signaturen min lastet opp noe sted?</h3>
+    <p>Nei. Alt skjer i nettleseren på enheten din. Lagrede signaturer ligger bare lokalt.</p>
+  </section>
+</div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
